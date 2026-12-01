@@ -43,7 +43,7 @@ function buildProductSeo(rawProduct, locale) {
   const isFa = locale === 'fa';
   const name = rawProduct.name;
 
-  const title = isFa ? `خرید ${name}` : `Buy ${name}`;
+  const title = isFa ? `خرید و قیمت ${name}` : `Buy ${name}`;
 
   const fallback = isFa
     ? `خرید آنلاین ${name} از فراجهان؛ قهوه تازه رست با ارسال به سراسر ایران.`
