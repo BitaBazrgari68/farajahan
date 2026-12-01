@@ -12,6 +12,9 @@ import { getProducts } from '@/lib/wordpress/products';
 
 import { mapWooProduct } from '@/lib/wordpress/mappers';
 import { setRequestLocale } from 'next-intl/server';
+import { getShopSeo } from '@/data/shopSeo';
+import { buildAlternates } from '@/lib/seo';
+
 const validAudiences = ['home', 'cafe', 'business'];
 export const revalidate = 60;
 
@@ -19,6 +22,22 @@ export function generateStaticParams() {
   return ['fa', 'en'].flatMap((locale) =>
     validAudiences.map((audience) => ({ locale, audience }))
   );
+}
+
+export async function generateMetadata({ params }) {
+  const { locale, audience } = await params;
+  const seo = getShopSeo('audience', audience, locale);
+
+  if (!seo) return {};
+
+  return {
+    title: seo.title,
+    description: seo.description,
+    alternates: buildAlternates(locale, `/shop/${audience}`),
+    openGraph: {
+      url: `/${locale}/shop/${audience}`,
+    },
+  };
 }
 /**
  * دسته‌های مخاطب بخشی از ساختار ثابت سایت هستند.

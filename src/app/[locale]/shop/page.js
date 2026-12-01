@@ -3,8 +3,24 @@ import ShopProducts from '@/components/shop/ShopProducts';
 import { getProductCategoriesForAudience } from '@/lib/wordpress/categories';
 import { getProducts } from '@/lib/wordpress/products';
 import { mapWooProduct } from '@/lib/wordpress/mappers';
+import { getShopSeo } from '@/data/shopSeo';
+import { buildAlternates } from '@/lib/seo';
 import CoffeeFinderLink from '@/components/coffee-finder/CoffeeFinderLink';
 export const revalidate = 60;
+
+export async function generateMetadata({ params }) {
+    const { locale } = await params;
+    const seo = getShopSeo('page', 'shop', locale);
+
+    return {
+        title: seo.title,
+        description: seo.description,
+        alternates: buildAlternates(locale, '/shop'),
+        openGraph: {
+            url: `/${locale}/shop`,
+        },
+    };
+}
 
 export default async function ShopPage({ params }) {
     const { locale } = await params;

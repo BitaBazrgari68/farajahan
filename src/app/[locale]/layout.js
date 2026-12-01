@@ -16,14 +16,14 @@ export function generateStaticParams() {
 
 const SEO = {
   fa: {
-    title: 'خرید آنلاین قهوه-دانه قهوه تازه رست-پودر قهوه|فراجهان',
+    title: 'خرید آنلاین قهوه - دانه قهوه تازه رست - پودر قهوه|فراجهان',
     description:
       'فروشگاه اینترنتی قهوه فراجهان؛ خرید دانه قهوه، قهوه آسیاب‌شده و پودر قهوه با رست تازه برای خانه، کافه و کسب‌وکار. ارسال به سراسر ایران.',
     locale: 'fa_IR',
     siteName: 'فراجهان',
   },
   en: {
-    title: 'Buy Coffee Online-Fresh Roasted Coffee Beans-Ground Coffee|Farajahan',
+    title: 'Buy Coffee Online - Fresh Roasted Coffee Beans - Ground Coffee|Farajahan',
     description:
       'Farajahan online coffee shop: buy fresh roasted coffee beans, ground coffee and powder products for home, cafes and businesses. Shipping across Iran.',
     locale: 'en_US',

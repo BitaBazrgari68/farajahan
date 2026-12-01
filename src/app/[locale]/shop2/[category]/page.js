@@ -5,6 +5,8 @@ import { mapWooProduct } from "@/lib/wordpress/mappers";
 import ProductCard from "@/components/shop/ProductCard";
 import { getTranslations } from "next-intl/server";
 import { setRequestLocale } from "next-intl/server";
+import { getShopSeo } from "@/data/shopSeo";
+import { buildAlternates } from "@/lib/seo";
 
 export const revalidate = 60;
 
@@ -15,6 +17,23 @@ export function generateStaticParams() {
         categories.map((category) => ({ locale, category }))
     );
 }
+
+export async function generateMetadata({ params }) {
+    const { locale, category } = await params;
+    const seo = getShopSeo("category", category, locale);
+
+    if (!seo) return {};
+
+    return {
+        title: seo.title,
+        description: seo.description,
+        alternates: buildAlternates(locale, `/shop2/${category}`),
+        openGraph: {
+            url: `/${locale}/shop2/${category}`,
+        },
+    };
+}
+
 export default async function CategoryPage({ params }) {
     const { locale, category } = await params;
     setRequestLocale(locale);
