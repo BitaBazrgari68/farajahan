@@ -67,9 +67,11 @@ export default function OrderResultPage({ params, searchParams }) {
 
     const isFa = locale === "fa";
     const isRTL = locale === "fa" || locale === "ar";
+    const numberLocale = isFa ? "fa-IR" : "en-US";
 
     const [view, setView] = useState("checking");
     const [orderNumber, setOrderNumber] = useState(urlOrder);
+    const [summary, setSummary] = useState(null);
     const startedRef = useRef(false);
 
     useEffect(() => {
@@ -110,7 +112,16 @@ export default function OrderResultPage({ params, searchParams }) {
                     !urlOrder || !orderId || urlOrder === orderId;
 
                 if (state === "paid") {
-                    saveVerdict({ orderId, state: "paid" });
+                    // فقط وقتی شماره‌ها یکی است خلاصه را نگه می‌داریم و نشان می‌دهیم
+                    const paidSummary = sameOrder
+                        ? data.summary ?? null
+                        : null;
+
+                    saveVerdict({
+                        orderId,
+                        state: "paid",
+                        summary: paidSummary,
+                    });
 
                     // سبد فقط وقتی پاک می‌شود که امضایش با امضای همان سفارش یکی باشد
                     if (data.cartMatchesOrder) {
@@ -118,6 +129,7 @@ export default function OrderResultPage({ params, searchParams }) {
                         clearCheckoutForm();
                     }
 
+                    setSummary(paidSummary);
                     setOrderNumber(sameOrder ? orderId : urlOrder);
                     setView(sameOrder ? "paid" : "unconfirmed");
                     return;
@@ -138,6 +150,7 @@ export default function OrderResultPage({ params, searchParams }) {
                         urlOrder &&
                         urlOrder === verdict.orderId
                     ) {
+                        setSummary(verdict.summary ?? null);
                         setOrderNumber(verdict.orderId);
                         setView("paid");
                         return;
@@ -161,10 +174,13 @@ export default function OrderResultPage({ params, searchParams }) {
     }, [urlOrder]);
 
     const orderLabel = orderNumber
-        ? Number(orderNumber).toLocaleString(isFa ? "fa-IR" : "en-US", {
+        ? Number(orderNumber).toLocaleString(numberLocale, {
             useGrouping: false,
         })
         : "";
+
+    const formatNumber = (value) =>
+        Number(value).toLocaleString(numberLocale);
 
     const contents = {
         checking: {
@@ -229,6 +245,52 @@ export default function OrderResultPage({ params, searchParams }) {
                         {isFa ? "شماره‌ی سفارش:" : "Order number:"}{" "}
                         {orderLabel}
                     </p>
+                )}
+
+                {view === "paid" && summary?.items?.length > 0 && (
+                    <div className="mt-8 w-full max-w-md border-t border-black/5 pt-6 text-start">
+                        <h2 className="mb-4 text-sm font-bold text-coffee-dark">
+                            {isFa ? "خلاصه‌ی خرید" : "Order summary"}
+                        </h2>
+
+                        <ul className="space-y-3">
+                            {summary.items.map((item, index) => (
+                                <li
+                                    key={index}
+                                    className="flex items-start justify-between gap-4 text-sm text-coffee-dark"
+                                >
+                                    <span className="min-w-0">
+                                        {item.name}
+                                        {item.options?.length > 0 && (
+                                            <span className="mt-0.5 block text-xs text-text-muted">
+                                                {item.options.join(" / ")}
+                                            </span>
+                                        )}
+                                        <span className="mt-0.5 block text-xs text-text-muted">
+                                            × {formatNumber(item.quantity)}
+                                        </span>
+                                    </span>
+
+                                    <span className="shrink-0 font-semibold">
+                                        {formatNumber(item.total)}
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+
+                        <div className="mt-4 flex items-center justify-between border-t border-black/5 pt-4">
+                            <span className="text-sm text-text-muted">
+                                {isFa ? "مبلغ کل" : "Total"}
+                            </span>
+
+                            <span className="text-base font-extrabold text-coffee-dark">
+                                {formatNumber(summary.total)}{" "}
+                                <span className="text-xs font-medium">
+                                    {isFa ? "تومان" : "Toman"}
+                                </span>
+                            </span>
+                        </div>
+                    </div>
                 )}
 
                 {view === "failed" && (

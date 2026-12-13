@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
-import { wcStoreFetch } from "@/lib/woocommerce";
+import { wcAdminFetch } from "@/lib/wcAdmin";
+import { itemOptions } from "@/lib/customerOrders";
 import {
     readLastOrderCookie,
     clearLastOrderCookie,
     setPaidGuardCookie,
 } from "@/lib/lastOrderCookie";
+
 const PAID_STATUSES = new Set(["processing", "completed"]);
 const FAILED_STATUSES = new Set(["failed", "cancelled"]);
 
@@ -45,7 +47,6 @@ function respond(body, { status = 200, clearCookie = false } = {}) {
 }
 
 export async function POST(request) {
-      
     try {
         const saved = readLastOrderCookie(request);
 
@@ -71,19 +72,15 @@ export async function POST(request) {
             );
         }
 
-        const params = new URLSearchParams({
-            key: saved.orderKey,
-            billing_email: saved.email,
+        // با کلید ادمین می‌خوانیم، چون سفارش مشتری واردشده را Store API
+        // برای درخواست بدون نشست نمی‌دهد (۴۰۳). مالکیت را پایین‌تر خودمان تطبیق می‌دهیم.
+        const result = await wcAdminFetch(`/orders/${saved.orderId}`, {
+            timeoutMs: 10000,
         });
 
-        // بدون توکن سبد: برای خواندن سفارش لازم نیست
-        const result = await wcStoreFetch(
-            `/order/${saved.orderId}?${params}`
-        );
-
         if (!result.ok) {
-            // سفارش حذف یا نامعتبر شده (مثلاً سفارش آزمایشی به سطل زباله رفته)
-            if (result.status === 401 || result.status === 404) {
+            // سفارش حذف شده یا وجود ندارد
+            if (result.status === 404) {
                 return respond({ state: "none" }, { clearCookie: true });
             }
 
@@ -100,18 +97,45 @@ export async function POST(request) {
             });
         }
 
+        // تطبیق مالکیت: هم کلید سفارش و هم ایمیل باید با کوکی بخواند
+        const sameKey = result.data?.order_key === saved.orderKey;
+        const sameEmail =
+            String(result.data?.billing?.email ?? "").toLowerCase() ===
+            saved.email.toLowerCase();
+
+        if (!sameKey || !sameEmail) {
+            return respond({ state: "none" }, { clearCookie: true });
+        }
 
         const status = String(result.data?.status ?? "");
+
         if (status === "trash") {
             return respond({ state: "none" }, { clearCookie: true });
         }
+
         const cartMatchesOrder =
             Boolean(signature) && signature === saved.signature;
 
         // پرداخت‌شده: کوکی پاک می‌شود، چه سبد یکی باشد چه فرق داشته باشد
         if (PAID_STATUSES.has(status)) {
+            // فقط اطلاعات لازم برای رسید؛ آدرس، تلفن و ایمیل برنمی‌گردد
+            const summary = {
+                total: Number(result.data?.total) || 0,
+                items: (result.data?.line_items || []).map((item) => ({
+                    name: item.name,
+                    quantity: Number(item.quantity) || 0,
+                    total: Number(item.total) || 0,
+                    options: itemOptions(item),
+                })),
+            };
+
             const response = respond(
-                { state: "paid", orderId: saved.orderId, cartMatchesOrder },
+                {
+                    state: "paid",
+                    orderId: saved.orderId,
+                    cartMatchesOrder,
+                    summary,
+                },
                 { clearCookie: true }
             );
 
