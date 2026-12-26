@@ -13,8 +13,8 @@ import { getProducts } from '@/lib/wordpress/products';
 import { mapWooProduct } from '@/lib/wordpress/mappers';
 import { setRequestLocale } from 'next-intl/server';
 import { getShopSeo } from '@/data/shopSeo';
-import { buildAlternates } from '@/lib/seo';
-
+import { buildAlternates, buildBreadcrumb } from '@/lib/seo';
+import CoffeeFinderLink from '@/components/coffee-finder/CoffeeFinderLink';
 const validAudiences = ['home', 'cafe', 'business'];
 export const revalidate = 60;
 
@@ -35,7 +35,13 @@ export async function generateMetadata({ params }) {
     description: seo.description,
     alternates: buildAlternates(locale, `/shop/${audience}`),
     openGraph: {
+      type: 'website',
+      title: seo.title,
+      description: seo.description,
       url: `/${locale}/shop/${audience}`,
+      siteName: locale === 'fa' ? 'فراجهان' : 'Farajahan',
+      locale: locale === 'fa' ? 'fa_IR' : 'en_US',
+      images: ['/images/hero/farajahan2.png'],
     },
   };
 }
@@ -93,6 +99,8 @@ export default async function AudiencePage({ params }) {
     namespace: 'shop',
   });
 
+  const heading =
+    getShopSeo('audience', audience, locale)?.title.split(' - ')[0] || t('title');
   // --------------------------------------------------
   // 4. دریافت تمام محصولات این مخاطب
   //
@@ -210,7 +218,7 @@ export default async function AudiencePage({ params }) {
         {/* عنوان صفحه */}
         <div className="mb-12">
           <h1 className="font-sans text-3xl font-bold text-coffee-dark md:text-4xl">
-            {t('title')}
+            {heading}
           </h1>
 
           <p className="mt-4 font-sans text-text-muted">
@@ -252,8 +260,83 @@ export default async function AudiencePage({ params }) {
           ))}
 
         </div>
+        {audience === 'home' && locale === 'fa' && (
+          <section className="mt-16 max-w-3xl leading-8 text-text-muted">
+            <h2 className="text-2xl font-bold text-coffee-dark">
+              چه قهوه‌ای برای خانه بخریم؟
+            </h2>
+            <p className="mt-4">
+              انتخاب قهوه‌ی خانگی به روش دم شما بستگی دارد. برای اسپرسو،
+              موکاپات، فرنچ‌پرس یا دم‌آوری دستی، آسیاب متناسب انتخاب کنید.
+              اگر آسیاب دارید، دانه‌ی کامل عطر قهوه را بهتر نگه می‌دارد.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-6 font-semibold text-gold-dark">
+              <Link href={`/${locale}/shop2/coffee`} className="hover:underline">
+                مشاهده قهوه‌ها
+              </Link>
+              <CoffeeFinderLink locale={locale} className="hover:underline">
+                راهنمای انتخاب قهوه
+              </CoffeeFinderLink>
+            </div>
+          </section>
+        )}
 
+        {audience === 'cafe' && locale === 'fa' && (
+          <section className="mt-16 max-w-3xl leading-8 text-text-muted">
+            <h2 className="text-2xl font-bold text-coffee-dark">
+              انتخاب قهوه برای کافه
+            </h2>
+            <p className="mt-4">
+              انتخاب ترکیب به منوی کافه و ذائقه‌ی مشتریان بستگی دارد. روبوستای
+              بیشتر، طعم قوی‌تر و کرمای بیشتری می‌دهد و برای نوشیدنی‌های شیری
+              مناسب است. عربیکای بیشتر، طعم ملایم‌تر و معطرتری دارد. حجم بسته را
+              هم بر اساس مصرف ماهانه انتخاب کنید.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-6 font-semibold text-gold-dark">
+              <Link href={`/${locale}/contact`} className="hover:underline">
+                تماس با تیم فروش
+              </Link>
+              <CoffeeFinderLink locale={locale} className="hover:underline">
+                راهنمای انتخاب قهوه
+              </CoffeeFinderLink>
+            </div>
+          </section>
+        )}
+
+        {audience === 'business' && locale === 'fa' && (
+          <section className="mt-16 max-w-3xl leading-8 text-text-muted">
+            <h2 className="text-2xl font-bold text-coffee-dark">
+              خرید قهوه برای محل کار
+            </h2>
+            <p className="mt-4">
+              برای انتخاب قهوه‌ی شرکت یا دفتر، تعداد مصرف‌کنندگان و دستگاه
+              تهیه‌ی قهوه را در نظر بگیرید. برای دستگاه اسپرسو و دستگاه فیلتر،
+              آسیاب متفاوتی لازم است. برای انتخاب ترکیب و حجم مناسب می‌توانید
+              با تیم فروش مشورت کنید.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-6 font-semibold text-gold-dark">
+              <Link href={`/${locale}/contact`} className="hover:underline">
+                تماس با تیم فروش
+              </Link>
+              <CoffeeFinderLink locale={locale} className="hover:underline">
+                راهنمای انتخاب قهوه
+              </CoffeeFinderLink>
+            </div>
+          </section>
+        )}
       </div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            buildBreadcrumb(locale, [
+              { name: locale === 'fa' ? 'خانه' : 'Home', path: '' },
+              { name: locale === 'fa' ? 'فروشگاه' : 'Shop', path: '/shop' },
+              { name: heading, path: `/shop/${audience}` },
+            ])
+          ),
+        }}
+      />
     </main>
   );
 }

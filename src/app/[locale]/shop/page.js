@@ -4,8 +4,9 @@ import { getProductCategoriesForAudience } from '@/lib/wordpress/categories';
 import { getProducts } from '@/lib/wordpress/products';
 import { mapWooProduct } from '@/lib/wordpress/mappers';
 import { getShopSeo } from '@/data/shopSeo';
-import { buildAlternates } from '@/lib/seo';
+import { buildAlternates, buildBreadcrumb } from '@/lib/seo';
 import CoffeeFinderLink from '@/components/coffee-finder/CoffeeFinderLink';
+import Link from 'next/link';
 export const revalidate = 60;
 
 export async function generateMetadata({ params }) {
@@ -17,7 +18,13 @@ export async function generateMetadata({ params }) {
         description: seo.description,
         alternates: buildAlternates(locale, '/shop'),
         openGraph: {
+            type: 'website',
+            title: seo.title,
+            description: seo.description,
             url: `/${locale}/shop`,
+            siteName: locale === 'fa' ? 'فراجهان' : 'Farajahan',
+            locale: locale === 'fa' ? 'fa_IR' : 'en_US',
+            images: ['/images/hero/farajahan2.png'],
         },
     };
 }
@@ -86,7 +93,7 @@ export default async function ShopPage({ params }) {
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div className="mb-10">
                     <h1 className="font-sans text-3xl font-bold text-coffee-dark md:text-4xl">
-                        {isFa ? 'فروشگاه' : 'Shop'}
+                        {isFa ? 'فروشگاه قهوه فراجهان' : 'Farajahan Coffee Shop'}
                     </h1>
 
                     <p className="mt-4 font-sans text-text-muted">
@@ -110,6 +117,24 @@ export default async function ShopPage({ params }) {
                     </p>
                 </div>
 
+                {isFa && (
+                    <nav aria-label="دسته‌بندی‌ها" className="mb-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-gold-dark">
+                        {[
+                            ['/shop2/coffee', 'خرید قهوه'],
+                            ['/shop2/powder-products', 'محصولات پودری'],
+                            ['/shop2/250g', 'محصولات ۲۵۰ گرمی'],
+                            ['/shop2/abmive', 'نوشیدنی میوه‌ای'],
+                            ['/shop/home', 'قهوه برای خانه'],
+                            ['/shop/cafe', 'قهوه برای کافه'],
+                            ['/shop/business', 'قهوه برای کسب‌وکار'],
+                        ].map(([href, label]) => (
+                            <Link key={href} href={`/${locale}${href}`} className="hover:underline">
+                                {label}
+                            </Link>
+                        ))}
+                    </nav>
+                )}
+
                 <ShopProducts
                     products={products}
                     categories={categories.map(({ id, name, slug }) => ({
@@ -121,6 +146,17 @@ export default async function ShopPage({ params }) {
                     currency={shopT('product.currency')}
                 />
             </div>
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(
+                        buildBreadcrumb(locale, [
+                            { name: isFa ? 'خانه' : 'Home', path: '' },
+                            { name: isFa ? 'فروشگاه' : 'Shop', path: '/shop' },
+                        ])
+                    ),
+                }}
+            />
         </main>
     );
 }

@@ -59,14 +59,14 @@ export const SHOP_SEO = {
     category: {
         coffee: {
             fa: {
-                title: 'خرید دانه قهوه - عربیکا و روبوستا تازه رست',
+                title: 'خرید قهوه - عربیکا و روبوستا تازه رست',
                 description:
-                    'دانه قهوه فراجهان با رست تازه؛ ترکیب‌های عربیکا و روبوستا با درصدهای مختلف از ۵۰ تا ۱۰۰ درصد، برای اسپرسو و روش‌های دستی.',
+                    'خرید قهوه تازه رست فراجهان، دانه کامل یا آسیاب‌شده؛ ترکیب‌های عربیکا و روبوستا از ۵۰ تا ۱۰۰ درصد برای اسپرسو و دم‌آوری. ارسال به سراسر ایران.',
             },
             en: {
-                title: 'Buy Coffee Beans - Fresh Roasted Arabica and Robusta',
+                title: 'Buy Coffee - Fresh Roasted Arabica and Robusta',
                 description:
-                    'Farajahan coffee beans, freshly roasted: Arabica and Robusta blends from 50 to 100 percent, for espresso and manual brewing.',
+                    'Farajahan freshly roasted coffee, whole bean or ground: Arabica and Robusta blends from 50 to 100 percent, for espresso and manual brewing.',
             },
         },
         'powder-products': {

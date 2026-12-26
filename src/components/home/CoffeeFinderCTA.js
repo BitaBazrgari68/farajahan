@@ -13,7 +13,7 @@ export default function CoffeeFinderCTA() {
 
     return (
         <section className="px-4 py-12 sm:px-6 lg:px-8 ">
-            <div className="relative mx-auto max-w-7xl">
+            <div className="relative isolate mx-auto max-w-7xl">
 
                 {/* Responsive Clip Path */}
                 <svg
@@ -73,7 +73,7 @@ export default function CoffeeFinderCTA() {
 
                     {/* Text Content */}
                     <div
-                        className={`relative z-50 ml-auto flex min-h-[420px] w-full items-center py-12 pr-8 sm:pr-12 lg:w-2/3 lg:pr-16 ${isRTL ? 'text-right' : 'text-left'
+                        className={`relative z-50 ml-auto flex min-h-[420px] w-full items-center py-12 pr-8 sm:pr-12 sm:pl-[220px] md:pl-[280px] lg:pl-[380px] lg:pr-16 ${isRTL ? 'text-right' : 'text-left'
                             }`}
                     >
                         <div className="w-full pr-8 pl-5">
@@ -109,7 +109,7 @@ export default function CoffeeFinderCTA() {
                 </div>
 
                 {/* Barista */}
-                <div className="absolute bottom-0 left-4 z-20 hidden h-[560px] w-[310px] sm:block lg:left-12 lg:h-[620px] lg:w-[340px]">
+                <div className="absolute bottom-0 left-4 z-20 hidden h-[560px] w-[220px] sm:block md:w-[280px] lg:left-12 lg:h-[620px] lg:w-[340px]">
                     <Image
                         src="/images/coffee-finder/barista.png"
                         alt={t('imageAlt')}
