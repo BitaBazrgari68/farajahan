@@ -23,6 +23,12 @@ const nextConfig = {
       { source: '/about', destination: '/fa/about', permanent: true },
       { source: '/shop', destination: '/fa/shop', permanent: true },
       { source: '/product/:slug', destination: '/fa/product/:slug', permanent: true },
+      
+      // آدرس‌های قدیمی فروشگاه وردپرس
+      { source: '/product-category/business', destination: '/fa/shop/business', permanent: true },
+      { source: '/product-category/abmive', destination: '/fa/shop2/abmive', permanent: true },
+      { source: '/store', destination: '/fa/shop', permanent: true },
+      { source: '/farajahan-shop', destination: '/fa/shop', permanent: true },
 
       // سوالات متداول (شکل فارسی و شکل کدگذاری‌شده)
       { source: '/سوالات-متداول-درباره-قهوه', destination: '/fa#faq', permanent: true },
